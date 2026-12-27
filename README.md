@@ -59,4 +59,4 @@ HTML, CSS, and vanilla JavaScript. No external libraries.
 
 ## Author
 
-ANAS ALQAHTANI | an4salgahtani@gmail.com
+ANAS ALQAHTANI | an4salgahtani@gmail.com |  https://www.linkedin.com/in/anasmalqahtani
