@@ -26,10 +26,10 @@ A browser-based decision-support tool for prioritizing business process automati
 For reliable saved scenarios, serve the folder locally (no third-party dependencies required):
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open http://localhost:8000/automation-planner.html. No backend, credentials, or API keys are required.
+Then open http://localhost:8000/automation-planner.html. Use the same hostname and port each time to access saved scenarios. No backend, credentials, or API keys are required.
 
 ## Calculation methodology
 
@@ -63,6 +63,14 @@ The UI is plain HTML/CSS/JavaScript. `planner-model.js` holds the pure calculati
 ```bash
 node --test tests/model.test.js
 ```
+
+For optional browser checks, run the following from the repository root with Python 3.10+, the Playwright Python package and a `chromium` executable on PATH. Tested with Python 3.12.14, Playwright 1.62.0 and Chromium 156 on Linux.
+
+```bash
+python3 tests/browser_smoke.py
+```
+
+The suite starts a temporary loopback server and uses isolated browser contexts. It checks keyboard navigation, process editing and ranking, ROI, scenario persistence, CSV content, print output and a 360px viewport. It intercepts the print request and renders a PDF in headless Chromium. When `pdftotext` is available it also checks the scenario name in the PDF.
 
 Before opening a pull request, also check add/remove, scenario save/load, tabs, export, keyboard navigation and mobile layout manually in a modern browser.
 
