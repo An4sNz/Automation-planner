@@ -56,7 +56,31 @@ td input[type=number]{width:64px}
 .chart span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--mute)}
 @media (max-width:600px){.ph{grid-template-columns:1fr}}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.tools label{flex:1 1 150px}.tools label input,.tools label select{display:block;margin-top:4px}.tools .btn{white-space:normal}.sensitivity{min-width:520px}#report{display:none}.note[role=status]{min-height:1.5em}.smallbtn{font:inherit;border:1px solid var(--line);color:var(--ink);background:var(--surf);border-radius:4px;padding:4px 8px;cursor:pointer}
-@media print{body{background:white!important;color:black!important}main{display:none!important}#report{display:block!important;padding:16px;color:#000;background:#fff}#report table{min-width:0;font-size:10pt}#report th,#report td{color:#000;border-color:#ccc}#report h2{break-after:avoid}#report tr{break-inside:avoid}}
+@media print{body{background:white!important;color:black!important}main{display:none!important}#report{display:block!important;padding:16px;color:#000;background:#fff}#report table{margin-bottom:12px;min-width:0;font-size:10pt}#report th,#report td{color:#000;border-color:#ccc}#report h2{break-after:avoid}#report tr{break-inside:avoid}}
+#costs{margin:0 0 12px;font-variant-numeric:tabular-nums}
+#costs div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+#costs dd{flex:none;max-width:55%;margin:0;text-align:right;font-weight:600}
+#costs div:last-child{background:var(--acc2);font-weight:700;padding:10px}
+#costs,#sl,.k,.sensitivity,#report td,#cash{overflow-wrap:anywhere}
+.mobileLabel{display:none}
+@media screen and (max-width:960px){
+ #tabs button{flex:1;padding:10px 2px;white-space:normal}
+ .scroll table,.scroll tbody{display:block;min-width:0}
+ .scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .scroll tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px 5px;border-top:2px solid var(--acc)}
+ .scroll td{display:block;min-width:0;padding:0;border:0}
+ .mobileLabel{display:block;color:var(--mute);font-size:13px;font-weight:600;margin-bottom:3px}
+ #tb td:nth-child(-n+2),#tb td:nth-child(7),.sensitivity td:last-child{grid-column:1/-1}
+ #tb input:not([type=checkbox]){width:100%!important;min-width:0;font-size:16px}
+ #tb .sc{font-size:1.25rem;color:var(--acc)}
+ #tb td:nth-child(9) label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;background:var(--acc2);border-radius:6px;padding:4px}
+ #tb td:nth-child(9) .mobileLabel{color:var(--ink);margin:0}
+ #tb td:last-child{align-self:end;text-align:right}
+ #tb td:last-child .mobileLabel{display:none}
+ .bar{min-width:0}
+ .scroll{overflow:visible}
+ .tools label{min-width:min(100%,160px)}
+}
 </style>
 </head>
 <body>
@@ -95,14 +119,15 @@ td input[type=number]{width:64px}
 <label>Weight: feasibility (%)<input type="number" id="wf" value="35" min="0" max="100"></label>
 <label>Weight: low risk (%)<input type="number" id="wr" value="25" min="0" max="100"></label>
 </div>
-<p class="note">Rate each process 1 to 5. Risk counts in reverse, so a lower risk score raises priority. Priority = weighted average, scaled to 100.</p>
+<p class="note">Value measures business benefit and feasibility measures ease of implementation. Score both from 1 (low) to 5 (high). Rate risk from 1 (low) to 5 (high). Risk counts in reverse, so a lower risk score raises priority. Priority out of 100 = 20 × the weighted average of value, feasibility and (6 − risk). Weights are relative. All zero weights give zero priority.</p>
 </div>
-<p class="note">Scroll across the table to reach Pilot and Remove.</p>
+<p class="note">Check Pilot to include a process in the forecast. Build cost is a one-time estimate for that process. Enter shared training costs once in ROI model.</p>
 <div class="box">
 <div class="scroll" tabindex="0" role="region" aria-label="Process editor">
-<table aria-label="Process priorities">
+<span hidden id="scoreLabel">Priority score out of 100</span>
+<table role="table" aria-label="Process priorities">
 <thead><tr><th>Process</th><th>Department</th><th>Hours / month</th><th>Value</th><th>Feasibility</th><th>Risk</th><th>Build cost ($)</th><th>Priority</th><th>Pilot</th><th>Remove</th></tr></thead>
-<tbody id="tb"></tbody>
+<tbody role="rowgroup" id="tb"></tbody>
 </table>
 </div>
 <p style="margin:12px 0 0"><button class="btn" id="sort">Sort by priority</button> <button class="btn ghost" id="add">Add process</button></p>
@@ -114,16 +139,29 @@ td input[type=number]{width:64px}
 <section class="panel" id="p2" role="tabpanel" aria-labelledby="tab2" tabindex="0">
 <div class="box">
 <div class="row">
-<label>Loaded cost per hour ($)<input type="number" id="rate" value="20" min="0"></label>
-<label>Share of work automated (%)<input type="number" id="auto" value="70" min="0" max="100"></label>
-<label>Yearly licences and maintenance ($)<input type="number" id="lic" value="3000" min="0"></label>
-<label>Training and change management ($)<input type="number" id="trn" value="2000" min="0"></label>
+<label>Hourly labor cost including benefits ($)<input type="number" step="any" id="rate" value="20" min="0"></label>
+<label>Share of selected hours automated (%)<input type="number" step="any" id="auto" value="70" min="0" max="100"></label>
+<label>Yearly licences and maintenance ($)<input type="number" step="any" id="lic" value="3000" min="0"></label>
+<label>One-time training and change management ($)<input type="number" step="any" id="trn" value="2000" min="0"></label>
 </div>
+</div>
+<div class="box" aria-labelledby="costTitle" role="region">
+<strong id="costTitle">What makes up the one-time investment?</strong>
+<p class="note">Add the selected build estimates and count shared training and change management once. With no pilots, all applied costs are zero. Annual licences and maintenance reduce yearly benefits separately.</p>
+<dl id="costs"></dl>
+<button class="btn ghost" id="editCosts">Edit build costs in Prioritize</button>
+<p class="note">Starting figures are examples. For budget approval, verify each estimate against quotes or staff hours × rates. Check for shared costs and confirm how saved time will translate into cash.</p>
 </div>
 <p id="empty" class="note" hidden>No pilots selected. In Prioritize, check Pilot for at least one process to model savings.</p>
 <div class="kpis" id="kp"></div>
-<div class="box"><strong>Cumulative net cash position by month (year 1)</strong><div class="chart" id="ch" aria-hidden="true"></div><p class="note" style="margin-top:28px">Orange bars mean the program has not yet paid for itself. The model assumes savings begin in month 1 after go-live.</p><details><summary>Monthly cash position in USD</summary><ol id="cash"></ol></details></div>
-<div class="box scroll" tabindex="0" role="region" aria-label="Sensitivity analysis"><strong>Sensitivity analysis</strong><p class="note">Automation share ±10 percentage points and hourly cost ±20%. Each row is an independent scenario; modeled assumptions are bounded at 0–100%.</p><table class="sensitivity"><thead><tr><th>Automation</th><th>Hourly cost</th><th>Annual net benefit</th><th>Payback</th><th>3-year ROI</th></tr></thead><tbody id="sens"></tbody></table></div>
+<div class="box"><details><summary>How are benefits, payback and return on investment (ROI) calculated?</summary>
+<p>Hours saved each month = selected monthly hours × automation percentage ÷ 100. Gross annual benefit values those hours at the hourly labor cost for 12 months. This is potential capacity, not guaranteed cash.</p>
+<p>Net annual benefit = gross benefit − annual licences and maintenance. Payback in months = one-time investment ÷ (net annual benefit ÷ 12). There is no payback when net benefit is zero or negative.</p>
+<p>Three-year cost = one-time investment + 3 × annual charges. Three-year ROI = (3 × gross annual benefit − three-year cost) ÷ three-year cost × 100. Zero cost gives N/A.</p>
+<p>Monthly balance = cumulative net benefit since launch − one-time investment. Benefits start immediately and stay constant. Display values are rounded.</p>
+</details></div>
+<div class="box"><strong>Cumulative net cash position by month (year 1)</strong><div class="chart" id="ch" aria-hidden="true"></div><p class="note" style="margin-top:28px">Orange bars indicate a negative modeled balance. The model assumes savings begin in month 1 after go-live.</p><details><summary>Monthly cash position in USD</summary><ol id="cash"></ol></details></div>
+<div class="box scroll" tabindex="0" role="region" aria-label="Sensitivity analysis"><strong>Sensitivity analysis · What if costs or automation change?</strong><p class="note">Automation share ±10 percentage points and hourly cost ±20%. Each row is an independent scenario; the automation share is limited to 0–100%.</p><table role="table" aria-label="Sensitivity analysis" class="sensitivity"><thead><tr><th>Automation</th><th>Hourly cost</th><th>Annual net benefit</th><th>Payback</th><th>3-year ROI</th></tr></thead><tbody role="rowgroup" id="sens"></tbody></table></div>
 </section>
 
 <section class="panel" id="p3" role="tabpanel" aria-labelledby="tab3" tabindex="0">
@@ -151,7 +189,10 @@ var P=[
 {n:"Inventory alerts",d:"Supply chain",h:35,v:3,f:4,r:1,c:2000,on:false}
 ];
 var $=function(i){return document.getElementById(i)};
-function money(x){return "$"+Math.round(x).toLocaleString("en-US")}
+function decimal(value,grouped){
+ return value.toLocaleString("en-US",{maximumFractionDigits:2,useGrouping:grouped});
+}
+function money(x){return (x<0?"-$":"$")+decimal(Math.abs(x),true)}
 var M=PlannerModel;
 var ids=["wv","wf","wr","rate","auto","lic","trn"];
 function assumptions(){return M.cleanInputs(Object.fromEntries(ids.map(function(id){return[id,$(id).value]})))}
@@ -159,15 +200,39 @@ function score(p){return M.score(p,assumptions())}
 function displayPay(v){return v===null?"No payback":v.toFixed(1)+" months"}
 function displayRoi(v){return v===null?"N/A":Math.round(v)+"%"}
 function esc(s){return String(s).replace(/[&<>"]/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]})}
-function num(i,k,mn,mx,w){return '<input type="number" data-i="'+i+'" data-k="'+k+'" value="'+P[i][k]+'" min="'+mn+'" max="'+mx+'"'+(w?' style="width:'+w+'"':'')+'>'}
+function num(i,k,mn,mx,w){return '<input type="number" '+(k==="c"||k==="h"?'step="any" ':'')+'data-i="'+i+'" data-k="'+k+'" value="'+P[i][k]+'" min="'+mn+'" max="'+mx+'"'+(w?' style="width:'+w+'"':'')+'>'}
 function labelRow(row,i){
  var position="row "+(i+1);
  var context=position+(P[i].n?", "+P[i].n:"");
  var headers=row.closest("table").tHead.rows[0].cells;
  row.querySelectorAll("input,button").forEach(function(control){
   var field=headers[control.closest("td").cellIndex].textContent;
+  if(control.type==="checkbox")control.setAttribute("aria-describedby","scoreLabel s"+i);
   control.setAttribute("aria-label",field+", "+(control.dataset.k==="n"?position:context));
  });
+}
+// Use the same headers for desktop columns and stacked mobile cells.
+function labelCells(body){
+ var headers=body.closest("table").tHead.rows[0].cells;
+ for(var row of body.rows){
+  row.setAttribute("role","row");
+  for(var cell of row.cells){
+   cell.setAttribute("role","cell");
+   var label=document.createElement("span");
+   label.className="mobileLabel";
+   label.setAttribute("aria-hidden","true");
+   label.textContent=headers[cell.cellIndex].textContent;
+   if(cell.querySelector(".sc"))label.textContent="Priority / 100";
+   var pilot=cell.querySelector('input[type="checkbox"]');
+   if(pilot){
+    var target=document.createElement("label");
+    target.append(pilot,label);
+    cell.append(target);
+   }else{
+    cell.prepend(label);
+   }
+  }
+ }
 }
 function render(){
  $("tb").innerHTML=P.map(function(p,i){return '<tr>'+
@@ -177,6 +242,7 @@ function render(){
  '<td>'+num(i,"c",0,999999,"84px")+'</td>'+
  '<td><span class="sc" id="s'+i+'"></span><div class="bar"><i id="b'+i+'"></i></div></td>'+
  '<td><input type="checkbox" data-i="'+i+'" data-k="on"'+(p.on?' checked':'')+'></td><td><button type="button" class="smallbtn" data-remove="'+i+'">Remove</button></td></tr>'}).join("");
+ labelCells($("tb"));
  Array.from($("tb").rows).forEach(labelRow);
  refresh();
 }
@@ -185,9 +251,28 @@ function refresh(){
  P.forEach(function(p,i){var s=score(p);$("s"+i).textContent=s;$("b"+i).style.width=s+"%"});
  roi();shortlist();
 }
+function investmentRows(r){
+ var rows=r.pilots.map(function(p,i){
+  return ["Build "+(i+1)+" · "+(p.n||"Unnamed process")+" ("+p.d+")",p.c];
+ });
+ return rows.concat([
+  ["Selected build subtotal",r.buildCost],
+  ["Training and change management applied",r.training],
+  ["One-time investment",r.investment]
+ ]);
+}
+$("editCosts").onclick=function(){
+ activateTab($("tab1"));
+ var index=Math.max(0,P.findIndex(function(p){return p.on}));
+ var field=$("tb").querySelector('[data-i="'+index+'"][data-k="c"]');
+ (field||$("add")).focus();
+};
 function roi(){
  var x=assumptions(),r=M.calculate(P,x);
- $("empty").hidden=P.some(function(p){return p.on});
+ $("empty").hidden=r.pilots.length>0;
+ $("costs").innerHTML=investmentRows(r).map(function(row){
+  return "<div><dt>"+esc(row[0])+"</dt><dd>"+money(row[1])+"</dd></div>";
+ }).join("");
  $("kp").innerHTML=[
  [Math.round(r.hours).toLocaleString("en-US"),"hours saved per month"],
  [money(r.gross),"gross benefit per year"],
@@ -200,6 +285,7 @@ function roi(){
  $("ch").innerHTML=r.monthly.map(function(v,i){return '<div class="'+(v<0?"neg":"")+'" style="height:'+Math.max(2,Math.abs(v)/mx*100)+'%" title="Month '+(i+1)+': '+money(v)+'"><span>'+(i+1)+'</span></div>'}).join("");
  $("cash").innerHTML=r.monthly.map(function(v){return "<li>"+money(v)+"</li>"}).join("");
  $("sens").innerHTML=M.sensitivity(P,x).map(function(s){return "<tr><td>"+s.auto+"%</td><td>"+money(s.rate)+"</td><td>"+money(s.net)+"</td><td>"+displayPay(s.payback)+"</td><td>"+displayRoi(s.roi)+"</td></tr>"}).join("");
+ labelCells($("sens"));
 }
 function shortlist(){
  var s=P.filter(function(p){return p.on}).map(function(p){return[p,score(p)]}).sort(function(a,b){return b[1]-a[1]});
@@ -267,12 +353,30 @@ $("load").onclick=function(){try{
  }catch(e){notice("Could not load the saved scenario.")}};
 function reportRows(){
  var x=assumptions(),r=M.calculate(P,x);
- return [["Automation Planner – modeled estimates"],["Scenario",$("scenarioName").value.trim()],["Currency","USD"],["Hourly cost",x.rate],["Automation share (%)",x.auto],["Annual licensing",x.lic],["Training",x.trn],["Weight: value",x.wv],["Weight: feasibility",x.wf],["Weight: low risk",x.wr],[],["Hours saved/month",r.hours],["Gross annual benefit",r.gross],["Net annual benefit",r.net],["One-time investment",r.investment],["Payback months",r.payback??"No payback"],["3-year ROI (%)",r.roi??"N/A"],[],["Process","Department","Monthly hours","Value","Feasibility","Risk","Build cost","Priority","Pilot"],...P.map(function(p){return[p.n,p.d,p.h,p.v,p.f,p.r,p.c,score(p),p.on?"Yes":"No"]}),[],["Month","Cumulative cash position"],...r.monthly.map(function(v,i){return[i+1,v]}),[],["Automation share (%)","Hourly cost","Net annual benefit","Payback months","3-year ROI (%)"],...M.sensitivity(P,x).map(function(s){return[s.auto,s.rate,s.net,s.payback??"No payback",s.roi??"N/A"]}),[],["Assumptions","Modeled capacity; savings start after go-live; validate inputs and actual cash benefits."]];
+ return [["Automation Planner – modeled estimates"],["Scenario",$("scenarioName").value.trim()],["Currency","USD"],["Hourly cost",x.rate],["Automation share (%)",x.auto],["Annual licensing and maintenance budget",x.lic],["Training budget",x.trn],["Weight: value",x.wv],["Weight: feasibility",x.wf],["Weight: low risk",x.wr],[],["Hours saved/month",r.hours],["Gross annual benefit",r.gross],["Net annual benefit",r.net],[],["Investment breakdown (USD)","Amount"],
+ ...investmentRows(r),["Annual charges applied",r.annualCost],["Three-year cost",r.totalCost],
+ ["Calculation","Selected builds + shared training once. Annual charges excluded from investment. No pilots means zero applied costs."],
+ [],["Payback months",r.payback??"No payback"],["3-year ROI (%)",r.roi??"N/A"],[],["Process","Department","Monthly hours","Value","Feasibility","Risk","Build cost","Priority","Pilot"],...P.map(function(p){return[p.n,p.d,p.h,p.v,p.f,p.r,p.c,score(p),p.on?"Yes":"No"]}),[],["Month","Cumulative cash position"],...r.monthly.map(function(v,i){return[i+1,v]}),[],["Automation share (%)","Hourly cost","Net annual benefit","Payback months","3-year ROI (%)"],...M.sensitivity(P,x).map(function(s){return[s.auto,s.rate,s.net,s.payback??"No payback",s.roi??"N/A"]}),[],["Assumptions","Modeled capacity; savings start after go-live; validate inputs and actual cash benefits."]];
 }
 $("csv").onclick=function(){var blob=new Blob([M.csv(reportRows())],{type:"text/csv;charset=utf-8"});var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="automation-planner.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);notice("CSV exported. Open it in Excel.")};
-$("pdf").onclick=function(){
- var rows=reportRows();$("report").innerHTML="<h1>Automation Planner report</h1><p>Modeled estimates, not actual results · USD</p><table><tbody>"+rows.slice(1).map(function(r){return "<tr>"+(r.length?r:[""]).map(function(v){return "<td>"+esc(typeof v==="number"?Number(v.toFixed(2)):v)+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table>";window.print()
-};
+function renderReport(){
+ // Keep each section at its own column count so notes and amounts stay readable.
+ var report=$("report"),table;
+ report.innerHTML="<h1>Automation Planner report</h1><p>Modeled estimates in USD. Displayed values rounded to two decimal places where needed.</p>";
+ reportRows().slice(1).forEach(function(row){
+  if(!row.length){table=null;return}
+  if(!table){
+   table=document.createElement("table");
+   report.append(table);
+  }
+  var line=table.insertRow();
+  row.forEach(function(value){
+   line.insertCell().textContent=typeof value==="number"?decimal(value,false):value;
+  });
+ });
+}
+window.addEventListener("beforeprint",renderReport);
+$("pdf").onclick=function(){renderReport();window.print()};
 listScenarios();render();
 </script>
 </body>

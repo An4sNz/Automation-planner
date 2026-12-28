@@ -16,13 +16,15 @@
   const pilots=processes.map(cleanProcess).filter(p=>p.on);
   const hours=pilots.reduce((sum,p)=>sum+p.h,0)*x.auto/100;
   const gross=hours*12*x.rate;
-  const investment=pilots.length?pilots.reduce((sum,p)=>sum+p.c,0)+x.trn:0;
+  const buildCost=pilots.reduce((sum,p)=>sum+p.c,0);
+  const training=pilots.length?x.trn:0;
+  const investment=buildCost+training;
   const annualCost=pilots.length?x.lic:0;
   const net=gross-annualCost;
   const totalCost=investment+3*annualCost;
   const payback=pilots.length&&net>0?investment/(net/12):null;
   const roi=totalCost>0?(gross*3-totalCost)/totalCost*100:null;
-  return {hours,gross,investment,annualCost,net,payback,roi,monthly:Array.from({length:12},(_,i)=>-investment+net*(i+1)/12)};
+  return {pilots,buildCost,training,totalCost,hours,gross,investment,annualCost,net,payback,roi,monthly:Array.from({length:12},(_,i)=>-investment+net*(i+1)/12)};
  }
  function sensitivity(processes,x){
   x=cleanInputs(x);
